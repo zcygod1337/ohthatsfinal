@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>好像串了</title>
+<style>
+
+:root{
+  color-scheme:dark;
+  --bg:#121316;--surface:#1a1b1f;--surface-2:#1f2022;--surface-3:#292a2c;
+  --fg:#e3e2e6;--fg-variant:#e0e2ec;--muted:rgba(227,226,230,.62);--faint:rgba(227,226,230,.5);
+  --border:#2d3038;--outline:#8e9099;
+  --accent:#abc7ff;--accent-fg:#002f65;--accent-soft:rgba(171,199,255,.10);--accent-strong:rgba(171,199,255,.18);--accent-line:rgba(171,199,255,.75);
+  --font:"HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,"HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;scrollbar-color:#3a3d44 transparent}
+html.sheet-open{overflow:hidden}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased}
+::selection{background:rgba(171,199,255,.28)}
+button{font-family:inherit}
+.topbar{position:sticky;top:0;z-index:5;height:64px}
+.topbar::before,.topbar::after{content:"";position:absolute;inset:0 0 -28px;z-index:-1;pointer-events:none}
+.topbar::before{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);mask-image:linear-gradient(#000 50%,transparent);-webkit-mask-image:linear-gradient(#000 50%,transparent)}
+.topbar::after{background:linear-gradient(to bottom,#0a0a0c 45%,rgba(10,10,12,.75) 62%,rgba(10,10,12,.35) 80%,transparent)}
+.topbar__inner{display:flex;align-items:center;gap:10px;max-width:768px;height:64px;margin:0 auto;padding:0 24px}
+.topbar__brand{display:inline-flex;align-items:center;gap:6px;flex:none;color:var(--fg);font-size:14px;font-weight:500;text-decoration:none;white-space:nowrap}
+.topbar__brand svg{width:18px;height:18px;flex:none}
+.topbar__brand:hover{color:var(--accent)}
+.topbar__dot{color:var(--faint)}
+.topbar__title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:500;color:var(--muted)}
+main{max-width:768px;margin:0 auto;padding:32px 24px 96px}
+.doc-head{margin-bottom:32px}
+h1.title{font-size:32px;line-height:1.25;font-weight:700;color:var(--fg);margin:0 0 12px}
+.meta{display:inline-flex;align-items:center;gap:4px;margin:0;color:var(--muted);font-size:14px}
+.meta svg{width:16px;height:16px}
+article{font-size:15px;line-height:1.7;color:var(--fg);word-break:break-word}
+article>:first-child{margin-top:0}
+article p{margin:0 0 16px}
+article h1,article h2,article h3{font-weight:600;color:var(--fg)}
+article h1{font-size:28px;font-weight:700;line-height:1.25;margin:28px 0 16px}
+article h2{font-size:22.5px;line-height:1.25;margin:24px 0 16px;padding-bottom:6.75px;border-bottom:1px solid var(--border)}
+article h3{font-size:18.75px;line-height:1.25;margin:24px 0 16px}
+article blockquote{margin:0 0 16px;padding:4px 16px;border-left:3px solid rgba(142,144,153,.5);color:rgba(224,226,236,.75)}
+article blockquote>:first-child{margin-top:0}
+article blockquote>:last-child{margin-bottom:0}
+article ul,article ol{margin:0 0 16px;padding-left:1.5em}
+article li{margin:.25em 0}
+article li::marker{color:var(--outline)}
+article a{color:var(--accent);text-decoration:none}
+article a:hover{text-decoration:underline;text-underline-offset:3px}
+article code{font-family:var(--mono);font-size:.87em;background:rgba(227,226,230,.10);padding:2px 5.5px;border-radius:6px}
+article pre{margin:0 0 16px;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:14px 16px;overflow-x:auto;line-height:1.55;font-family:var(--mono);font-size:13.5px}
+article pre code{background:none;padding:0;border-radius:0;font-size:inherit}
+article hr{border:none;border-top:1px solid var(--border);margin:24px 0}
+.ann{text-decoration:underline dashed var(--accent-line);text-decoration-thickness:1.5px;text-underline-offset:4px;border-radius:2px;cursor:pointer;transition:background .15s}
+.ann:hover{background:var(--accent-soft)}
+.ann.active{background:var(--accent-strong)}
+.ann:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ann[data-inline="1"][data-tail="1"]::after{content:"（" attr(data-gloss) "）";display:inline-block;font-size:.8em;color:var(--accent);font-weight:500;letter-spacing:0}
+.annot-summary{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-top:32px;font-size:13px;color:var(--muted)}
+.annot-summary svg{width:18px;height:18px;flex:none}
+.annot-summary__link{padding:0;border:0;background:none;color:var(--accent);font:inherit;cursor:pointer}
+.annot-summary__link:hover{text-decoration:underline}
+.annot-summary__link:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+.annot-summary__sep{opacity:.6}
+.annot-sheet{box-sizing:border-box;position:fixed;inset:auto 0 0;width:100vw;max-width:none;height:auto;max-height:85dvh;margin:0;padding:0;border:0;border-radius:28px 28px 0 0;background:var(--surface);color:var(--fg);overflow:hidden;overscroll-behavior:contain}
+.annot-sheet::backdrop{background:rgba(0,0,0,.32)}
+.annot-sheet[open]{display:flex;animation:sheet-up .25s cubic-bezier(.05,.7,.1,1)}
+.annot-sheet[open]::backdrop{animation:sheet-fade .25s ease-out}
+@keyframes sheet-up{from{transform:translateY(100%)}to{transform:none}}
+@keyframes sheet-right{from{transform:translateX(100%)}to{transform:none}}
+@keyframes sheet-fade{from{opacity:0}to{opacity:1}}
+.annot-sheet__inner{outline:none;display:flex;flex-direction:column;flex:1 1 auto;min-height:0;width:100%}
+.annot-sheet__handle{flex:none;width:32px;height:4px;margin:12px auto 0;border-radius:2px;background:var(--border)}
+.annot-sheet__head{flex:none;display:flex;align-items:center;gap:4px;padding:4px 8px 0 24px}
+.annot-sheet__title{flex:1 1 auto;margin:0;font-size:18px;font-weight:600;color:var(--fg)}
+.annot-close{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;flex:none;padding:0;border:0;border-radius:9999px;background:transparent;color:var(--fg-variant);cursor:pointer}
+.annot-close:hover{background:rgba(227,226,230,.08)}
+.annot-close:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.annot-close svg{width:20px;height:20px}
+.annot-sheet__body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:8px 24px 16px;scrollbar-color:#3a3d44 transparent}
+.annot-passage{padding-bottom:12px;border-bottom:1px solid var(--border)}
+.annot-passage__text{margin:0;padding:0 0 0 12px;border-left:3px solid var(--accent);font-size:15px;line-height:1.7;color:var(--fg-variant);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere;cursor:pointer}
+.annot-passage__text.is-open{display:block}
+.annot-passage__actions{display:flex;gap:8px;margin-top:10px}
+.annot-chip{display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 10px;border:1px solid var(--border);border-radius:8px;background:none;color:var(--fg-variant);font:inherit;font-size:13px;cursor:pointer}
+.annot-chip svg{width:16px;height:16px;flex:none}
+.annot-chip:hover{background:rgba(227,226,230,.08)}
+.annot-chip:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.annot-list__title{margin:16px 0 4px;font-size:14px;font-weight:600;color:var(--fg-variant)}
+.annot-list{margin:0;padding:0;list-style:none}
+.annot-item{display:flex;gap:12px;padding:14px 0}
+.annot-item + .annot-item{border-top:1px solid rgba(45,48,56,.6)}
+.annot-item__main{flex:1 1 auto;min-width:0}
+button.annot-item__quote{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;width:100%;margin:0 0 6px;padding:0 0 0 8px;border:0;border-left:2px solid var(--border);border-radius:0;background:none;color:var(--fg-variant);font:inherit;font-size:13px;line-height:1.6;text-align:left;overflow-wrap:anywhere;cursor:pointer}
+button.annot-item__quote:hover{border-left-color:var(--accent);color:var(--fg)}
+button.annot-item__quote:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.annot-item__body{font-size:14px;line-height:1.65;color:var(--fg);overflow-wrap:anywhere;white-space:pre-wrap}
+@media (min-width:900px){
+  .annot-sheet{inset:0 0 0 auto;width:min(440px,100vw);height:100dvh;max-height:none;border-radius:28px 0 0 28px}
+  .annot-sheet[open]{animation-name:sheet-right}
+  .annot-sheet__handle{display:none}
+  .annot-sheet__head{padding-top:16px}
+}
+@media print{
+  .topbar,.annot-summary,.annot-sheet{display:none!important}
+  html.sheet-open{overflow:visible}
+  .ann{text-decoration:none;background:none!important}
+  main{padding:0;max-width:none}
+}
+@media (max-width:560px){
+  .topbar{height:56px}
+  .topbar__inner{height:56px;padding:0 16px}
+  main{padding:24px 16px 72px}
+  h1.title{font-size:24px}
+}
+</style>
+</head>
+<body id="top">
+<header class="topbar">
+<div class="topbar__inner">
+<a class="topbar__brand" href="#top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2V4z"/><path d="M18 20a2 2 0 0 0 2-2v-3h-4"/><path d="M9 8h6M9 12h6M9 16h4"/></svg><span>文章</span></a>
+<span class="topbar__dot" aria-hidden="true">·</span>
+<span class="topbar__title">HAAAAAAAAAAA?~</span>
+</div>
+</header>
+<main>
+<header class="doc-head">
+<h1 class="title">HAAAAAAAAAAA?~</h1>
+<p class="meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>2026-12-27</span></p>
+</header>
+<article>
+<h1>怎么样，还不错吧</h1><p>有时候灵感(可能你不认为这是一个好的灵感)就来自一瞬间</p><blockquote><span class="ann" data-id="amy5lj8oedn232" data-gloss="爱" data-inline="0" data-tail="1" tabindex="0" role="button" aria-label="查看批注">AI</span>让<span class="ann" data-id="amy5lj37t2aaud" data-gloss="记忆" data-inline="0" data-tail="1" tabindex="0" role="button" aria-label="查看批注">内存</span>变得贵重&nbsp; &nbsp; &nbsp; &nbsp; &nbsp;</blockquote><p>To my dear frrrrrrrrrrrrrrriend</p><p>15岁生日快乐！</p><p>首先呢，祝你在新的一岁<span class="ann" data-id="amy5lng43342jd" data-gloss="豆包豆包帮我生成一到十的祝福成语" data-inline="0" data-tail="1" tabindex="0" role="button" aria-label="查看批注">一帆风顺、二龙腾飞、三羊开泰、四季平安、五福临门、六六大顺、七星高照、八方来财、九九同心、十全十美</span>&nbsp;</p><p>碳基小模型zcy不适合文学创作。</p><p><br></p><p>请给与这类似生日礼物的一坨东西评价，这对我改进它很有帮助</p><p>好像没有啥<span class="ann" data-id="amy5lvbvqf52hq" data-gloss="碳基小模型zcy不适合文学创作。" data-inline="1" data-tail="1" tabindex="0" role="button" aria-label="查看批注">实际有信息的内容。</span></p><p>既然如此（三角洲哈吉米曼波鼠...................)</p><p>大佬处闺嘛✨ 可换头像✨可以在一起过每个节日💕会吃醋💗 更不能有三个人的友谊🎏 低谷期倍你🎉 可换闺蜜网名🎀 不可背叛🎆 永不绝交💝 陪你笑🎄 陪你哭💚 陪你闹🎎 不会对你已读不回🎄 亿辈子都不能解散🎀 温柔偏爱都给你，不接受三人友谊</p><p><br></p><p>thats all thanks for playing see you next time!</p><p><br></p><h3><br></h3><p><br></p><p><br></p><p><br></p><p><br></p><p><br></p><p>被雨水打湿的窗边</p><p>哼唱着令人怀念的曲调</p><p>年幼的我，那空荡荡的胸膛中</p><p>萌生了花开般的暖意</p><p>手牵手的回家路上</p><p>夕阳洒落海滨</p><p>曾经两手空空的时光</p><p>却是如今最心爱的回忆瞬间</p><p>泪痕，残留在旧相簿的角落</p><p>向着发现了我的你</p><p>传达一声 谢谢，再见</p><p>写了一半的信笺中</p><p>有梦中怀恋的时光</p><p>在海底沉睡的没有名字的我</p><p>仅有一颗刚萌芽的纯洁之心</p><p>手牵着手入眠的夜晚</p><p>繁星点点的天穹</p><p>从你身上传来的温度</p><p>依然残存在我的手中</p><p>渺远褪色的记忆 回旋起温柔的声音</p><p>向着说话给我听的你</p><p>送上一句 谢谢，再见</p>
+</article>
+<div class="annot-summary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M4 11h6M4 16h5"/><path d="M14 17l1-3.5 5-5a1.8 1.8 0 0 1 2.5 2.5l-5 5z"/></svg>
+<button type="button" class="annot-summary__link" id="annot-open-all">本文有 4 条批注</button>
+<span class="annot-summary__sep" aria-hidden="true">·</span><span>点击带下划线的文字查看批注</span></div>
+</main>
+<dialog id="annot-sheet" class="annot-sheet" aria-label="批注">
+<div class="annot-sheet__inner">
+<div class="annot-sheet__handle" aria-hidden="true"></div>
+<header class="annot-sheet__head">
+<h2 class="annot-sheet__title" id="annot-sheet-title">批注</h2>
+<button type="button" class="annot-close" id="annot-close" aria-label="关闭"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</header>
+<div class="annot-sheet__body" id="annot-body">
+<div class="annot-passage" id="annot-passage">
+<blockquote class="annot-passage__text" id="annot-passage-text" title="点击展开 / 收起"></blockquote>
+<div class="annot-passage__actions">
+<button type="button" class="annot-chip" id="annot-copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span id="annot-copy-label">复制</span></button>
+</div>
+</div>
+<h3 class="annot-list__title" id="annot-list-title"></h3>
+<ol class="annot-list" id="annot-list"></ol>
+</div>
+</div>
+</dialog>
+<script type="application/json" id="annot-data">[{"id":"amy5lj8oedn232","quote":"AI","gloss":"爱","notes":["爱"]},{"id":"amy5lj37t2aaud","quote":"内存","gloss":"记忆","notes":["记忆"]},{"id":"amy5lng43342jd","quote":"一帆风顺、二龙腾飞、三羊开泰、四季平安、五福临门、六六大顺、七星高照、八方来财、九九同心、十全十美","gloss":"豆包豆包帮我生成一到十的祝福成语","notes":["豆包豆包帮我生成一到十的祝福成语"]},{"id":"amy5lvbvqf52hq","quote":"实际有信息的内容。","gloss":"碳基小模型zcy不适合文学创作。","notes":["碳基小模型zcy不适合文学创作。"]}]</script>
+<script>
+(function () {
+  var dataEl = document.getElementById('annot-data');
+  var dlg = document.getElementById('annot-sheet');
+  if (!dataEl || !dlg || typeof dlg.showModal !== 'function') return;
+  var items;
+  try { items = JSON.parse(dataEl.textContent || '[]'); } catch (e) { return; }
+  if (!items.length) return;
+  var byId = {};
+  var total = 0;
+  items.forEach(function (it) { byId[it.id] = it; total += (it.notes || []).length; });
+
+  var titleEl = document.getElementById('annot-sheet-title');
+  var bodyEl = document.getElementById('annot-body');
+  var passageEl = document.getElementById('annot-passage');
+  var passageText = document.getElementById('annot-passage-text');
+  var copyBtn = document.getElementById('annot-copy');
+  var copyLabel = document.getElementById('annot-copy-label');
+  var listTitle = document.getElementById('annot-list-title');
+  var listEl = document.getElementById('annot-list');
+  var closeBtn = document.getElementById('annot-close');
+  var openAllBtn = document.getElementById('annot-open-all');
+  var activeId = null;
+  var copyTimer = 0;
+
+  function clearActive() {
+    var els = document.querySelectorAll('.ann.active');
+    for (var i = 0; i < els.length; i++) els[i].classList.remove('active');
+  }
+  function setActive(id) {
+    clearActive();
+    if (!id) return;
+    var els = document.querySelectorAll('.ann');
+    for (var i = 0; i < els.length; i++) {
+      if (els[i].getAttribute('data-id') === id) els[i].classList.add('active');
+    }
+  }
+  function resetCopyLabel() {
+    clearTimeout(copyTimer);
+    copyLabel.textContent = '复制';
+  }
+  function makeEntry(quote, text, id) {
+    var li = document.createElement('li');
+    li.className = 'annot-item';
+    var main = document.createElement('div');
+    main.className = 'annot-item__main';
+    if (quote != null) {
+      var q = document.createElement('button');
+      q.type = 'button';
+      q.className = 'annot-item__quote';
+      q.textContent = quote;
+      q.title = '查看该段文字的批注';
+      q.addEventListener('click', function () { openPassage(id); });
+      main.appendChild(q);
+    }
+    var body = document.createElement('div');
+    body.className = 'annot-item__body';
+    body.textContent = text;
+    main.appendChild(body);
+    li.appendChild(main);
+    return li;
+  }
+  function fillList(list) {
+    listEl.textContent = '';
+    list.forEach(function (li) { listEl.appendChild(li); });
+  }
+  function show() {
+    bodyEl.scrollTop = 0;
+    if (!dlg.open) {
+      dlg.showModal();
+      document.documentElement.classList.add('sheet-open');
+    }
+  }
+  function openPassage(id) {
+    var it = byId[id];
+    if (!it) return;
+    activeId = id;
+    setActive(id);
+    titleEl.textContent = '批注';
+    passageEl.hidden = false;
+    passageText.textContent = it.quote;
+    passageText.classList.remove('is-open');
+    listTitle.hidden = false;
+    listTitle.textContent = it.notes.length + ' 条批注';
+    fillList(it.notes.map(function (text) { return makeEntry(null, text); }));
+    resetCopyLabel();
+    show();
+  }
+  function openAll() {
+    activeId = null;
+    setActive(null);
+    titleEl.textContent = '全部批注 (' + total + ')';
+    passageEl.hidden = true;
+    listTitle.hidden = true;
+    var rows = [];
+    items.forEach(function (it) {
+      it.notes.forEach(function (text) { rows.push(makeEntry(it.quote, text, it.id)); });
+    });
+    fillList(rows);
+    show();
+  }
+  function close() { if (dlg.open) dlg.close(); }
+
+  if (openAllBtn) openAllBtn.addEventListener('click', openAll);
+  closeBtn.addEventListener('click', close);
+  dlg.addEventListener('click', function (e) { if (e.target === dlg) close(); });
+  dlg.addEventListener('close', function () {
+    activeId = null;
+    setActive(null);
+    document.documentElement.classList.remove('sheet-open');
+  });
+  passageText.addEventListener('click', function () { passageText.classList.toggle('is-open'); });
+  copyBtn.addEventListener('click', function () {
+    if (!activeId || !byId[activeId]) return;
+    var text = byId[activeId].quote;
+    var done = function () {
+      copyLabel.textContent = '已复制';
+      clearTimeout(copyTimer);
+      copyTimer = setTimeout(resetCopyLabel, 1500);
+    };
+    var fallback = function () {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      dlg.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      ta.remove();
+      done();
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else fallback();
+  });
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    var sp = t && t.closest ? t.closest('.ann') : null;
+    if (!sp) return;
+    var id = sp.getAttribute('data-id');
+    if (id && byId[id]) openPassage(id);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var t = e.target;
+    var sp = t && t.closest ? t.closest('.ann') : null;
+    if (!sp) return;
+    e.preventDefault();
+    var id = sp.getAttribute('data-id');
+    if (id && byId[id]) openPassage(id);
+  });
+})();
+</script>
+</body>
+</html>
